@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
+import { ArrowUpRight } from 'lucide-react'
 
 /** Small shared pieces for the guest invitation page: quiet grouped cards, no decoration. */
 
@@ -50,5 +51,21 @@ export function QuietButton({ children, onClick }: { children: ReactNode; onClic
     >
       {children}
     </button>
+  )
+}
+
+/** A secondary button that leaves this page. Opens in a new tab so a half-filled RSVP is never lost. */
+export function SiteLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-ink/25 px-5 py-2.5 font-sans text-[15px] font-medium text-ink transition-colors active:bg-ink/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+    >
+      {children}
+      <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   )
 }
