@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import clsx from 'clsx'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { SYSTEM_FONT } from './primitives'
@@ -27,12 +27,12 @@ interface AdminShellProps {
 /** One frame for every admin area: a sidebar on larger screens, a swipeable tab row on a phone. */
 export function AdminShell({ partner1, partner2, children }: AdminShellProps) {
   const pathname = usePathname()
-  const router = useRouter()
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
 
   const logout = async () => {
     await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined)
-    router.push('/admin/login')
+    // A full page load, so nothing from the signed-in session is left in the browser's page cache.
+    window.location.assign('/admin/login')
   }
 
   // On the seat plan the floor needs the whole screen, so the sidebar tucks away behind a flap on the

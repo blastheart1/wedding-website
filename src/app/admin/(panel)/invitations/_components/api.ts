@@ -1,5 +1,7 @@
 /** Client-side types and calls for the invitations dashboard. Dates arrive as ISO strings. */
 
+import { loginUrlFor } from '@/lib/auth-session'
+
 export interface InvitationResponse {
   attending: boolean
   partySize: number
@@ -103,7 +105,7 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
     throw new Error('Could not reach the server. Check your connection and try again.')
   }
   if (response.status === 401) {
-    window.location.assign('/admin/login')
+    window.location.assign(loginUrlFor(window.location.pathname))
     throw new Error('Please sign in again.')
   }
   const json: { success?: boolean; data?: T; error?: string } = await response.json().catch(() => ({}))

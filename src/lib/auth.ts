@@ -19,12 +19,12 @@ export async function verifyPassword(plain: string): Promise<boolean> {
   return bcrypt.compare(plain, hash)
 }
 
-/** Issue a signed JWT for the admin session. */
-export async function signAdminToken(): Promise<string> {
+/** Issue a signed JWT for the admin session, valid for `seconds` (see sessionLength in auth-session.ts). */
+export async function signAdminToken(seconds: number = MAX_AGE): Promise<string> {
   return new SignJWT({ role: 'admin' })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime('7d')
+    .setExpirationTime(Math.floor(Date.now() / 1000) + seconds)
     .sign(getSecret())
 }
 
