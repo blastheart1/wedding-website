@@ -667,3 +667,28 @@ test('dress code: illustrated Women and Men blocks, the couple\'s colors, and th
   assert.match(css, /\.dress-avoid\{background:#efede8/)
   assert.match(css, /\.dress-avoid \.dress-avoid-instruction\{font-weight:500;color:#332923/)
 })
+
+// ─── Invite page: the wedding-site link must never sit under the fixed send bar ──
+const inviteDir = 'src/app/i/[token]/_components/'
+
+test('invite link: a clear outbound button with an icon, a 44px target and a new tab that keeps the RSVP safe', () => {
+  const ui = read(inviteDir + 'ui.tsx')
+  const link = ui.slice(ui.indexOf('export function SiteLink'))
+  assert.match(link, /target="_blank"/)
+  assert.match(link, /rel="noopener"/)
+  assert.match(link, /min-h-\[44px\]/)
+  assert.match(link, /<ArrowUpRight/)
+  assert.match(link, /opens in a new tab/)
+  assert.match(read(inviteDir + 'InviteExperience.tsx'), /<SiteLink href="\/">Visit the wedding website<\/SiteLink>/)
+})
+
+test('invite link: it sits in the header, before the RSVP form and the fixed send bar, never after them', () => {
+  const page = read(inviteDir + 'InviteExperience.tsx')
+  const link = page.indexOf('<SiteLink')
+  assert.ok(link > 0 && page.indexOf('<SiteLink', link + 1) === -1, 'exactly one link')
+  assert.ok(link < page.indexOf('<RsvpForm'), 'before the form')
+  assert.ok(link < page.indexOf('<ResponseSummary view'), 'before the summary')
+  assert.ok(link < page.indexOf('<Group label="Questions">'), 'before the questions')
+  assert.ok(!page.includes('Visit the wedding site<'), 'the old bottom text link is gone')
+  assert.ok(read(inviteDir + 'RsvpForm.tsx').includes('fixed inset-x-0 bottom-0'), 'the send bar is still fixed to the bottom')
+})

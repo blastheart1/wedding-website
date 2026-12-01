@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { InviteView } from '@/lib/invitations/types'
-import { Group, Row, QuietButton } from './ui'
+import { Group, Row, QuietButton, SiteLink } from './ui'
 import { RsvpForm } from './RsvpForm'
 import { YourTable } from './YourTable'
 
@@ -91,6 +91,8 @@ export function InviteExperience({ token, initialView, couple, dos, donts, ackno
         <p className="mt-3 font-sans text-[16px] leading-relaxed text-ink2">
           We would love to celebrate with you on {couple.date}.<br />{seatsLine(view)}
         </p>
+        {/* In the header, not the footer: the RSVP send bar is fixed to the bottom and would cover it there. */}
+        <div className="mt-5"><SiteLink href="/">Visit the wedding website</SiteLink></div>
       </header>
 
       {view.seating && <YourTable seating={view.seating} />}
@@ -146,9 +148,6 @@ export function InviteExperience({ token, initialView, couple, dos, donts, ackno
         </Group>
       )}
 
-      <p className="mt-10 text-center font-sans text-[14px] text-ink2">
-        <a href="/" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Visit the wedding site</a>
-      </p>
     </main>
   )
 }
