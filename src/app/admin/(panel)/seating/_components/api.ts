@@ -1,6 +1,7 @@
 import type { SeatingInvitation } from '@/lib/seating/people'
 import type { Assignment, SeatingTable, SeatTarget, TableShape } from '@/lib/seating/rules'
 import type { SeatingPlan } from '@/lib/seating/schemas'
+import { loginUrlFor } from '@/lib/auth-session'
 
 /** Client-side calls for the seat plan. Every call resolves to data or throws an Error whose message is safe to show. */
 
@@ -35,7 +36,7 @@ async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T>
     throw new Error('Could not reach the server. Check your connection and try again.')
   }
   if (response.status === 401) {
-    window.location.assign('/admin/login')
+    window.location.assign(loginUrlFor(window.location.pathname))
     throw new Error('Please sign in again.')
   }
   const json: { success?: boolean; data?: T; error?: string } = await response.json().catch(() => ({}))
