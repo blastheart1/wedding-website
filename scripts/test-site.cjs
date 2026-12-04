@@ -726,7 +726,8 @@ test('rsvp form: a missing answer is brought into view, focused and explained ne
   assert.match(form, /if \(missing\) \{[\s\S]*?bringIntoView\(decisionRef[\s\S]*?bringIntoView\(acknowledgeRef/, 'both missing answers are scrolled to')
   assert.ok(!/setSeen\(false\)/.test(form) && !/setSeen\(entries/.test(form), 'once seen, it stays seen')
   assert.match(form, /setSeen\(true\)/)
-  assert.match(form, /scrollIntoView\(/)
+  assert.match(form, /smoothScrollTo\(/)
+  assert.ok(!form.includes('scrollIntoView('), 'the browser smooth scroll is too quick on phones')
   assert.match(form, /prefers-reduced-motion/)
   assert.match(form, /id="attending-problem"/)
   assert.match(form, /id="acknowledged-problem"/)
@@ -738,4 +739,45 @@ test('rsvp form: what is sent to the server is unchanged', () => {
   assert.match(form, /fetch\(`\/api\/invite\/\$\{token\}\/rsvp`/)
   assert.match(form, /acknowledged: true/)
   assert.ok(read('tailwind.config.ts').includes("nudge"))
+})
+
+test('smooth scroll: easing starts and ends gently, never overshoots, and rises steadily', () => {
+  const s = load('src/lib/smooth-scroll.ts')
+  assert.equal(s.easeInOutCubic(0), 0)
+  assert.equal(s.easeInOutCubic(1), 1)
+  assert.equal(s.easeInOutCubic(0.5), 0.5)
+  assert.ok(s.easeInOutCubic(0.1) < 0.1, 'gentle start')
+  assert.ok(s.easeInOutCubic(0.9) > 0.9, 'gentle landing')
+  let last = -1
+  for (let i = 0; i <= 100; i++) { const v = s.easeInOutCubic(i / 100); assert.ok(v >= last && v >= 0 && v <= 1); last = v }
+})
+
+test('smooth scroll: a longer trip takes longer, within sensible limits; a tiny one is instant', () => {
+  const s = load('src/lib/smooth-scroll.ts')
+  assert.equal(s.scrollDuration(0), 0)
+  assert.equal(s.scrollDuration(3), 0)
+  assert.equal(s.scrollDuration(-1000), s.scrollDuration(1000), 'direction does not matter')
+  assert.ok(s.scrollDuration(300) >= 450, 'never abrupt')
+  assert.ok(s.scrollDuration(1000) > s.scrollDuration(300))
+  assert.ok(s.scrollDuration(1200) >= 900, 'a phone-length trip is not a blink')
+  assert.equal(s.scrollDuration(100000), 1800, 'capped')
+})
+
+test('smooth scroll: the target puts the card in the middle of the space above the send bar, within the page', () => {
+  const s = load('src/lib/smooth-scroll.ts')
+  const base = { nodeTop: 1000, nodeHeight: 100, scrollY: 0, viewHeight: 800, reserveBottom: 100, maxScroll: 5000 }
+  // card centre 1050; visible area 700 tall, so its middle is 350 down.
+  assert.equal(s.centeredScrollTop(base), 700)
+  assert.equal(s.centeredScrollTop({ ...base, nodeTop: 50 }), 0, 'never above the top')
+  assert.equal(s.centeredScrollTop({ ...base, nodeTop: 9000 }), 5000, 'never past the bottom')
+  assert.equal(s.centeredScrollTop({ ...base, scrollY: 300, nodeTop: 700 }), 700, 'node position is relative to the screen')
+})
+
+test('smooth scroll: the guest can take over, and reduced motion jumps straight there', () => {
+  const src = read('src/lib/smooth-scroll.ts')
+  for (const event of ['touchstart', 'wheel', 'keydown']) assert.ok(src.includes(`'${event}'`), event + ' cancels the animation')
+  assert.match(src, /scrollBehavior = 'auto'/, 'the page has CSS smooth scrolling, so it is switched off while animating')
+  assert.ok(!src.includes("behavior: 'instant'"), 'the instant option is not understood by every Safari')
+  assert.match(src, /window\.scrollTo\(0, y\)/, 'plain two-argument scrollTo works everywhere')
+  assert.match(src, /reduced/)
 })

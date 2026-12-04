@@ -7,6 +7,7 @@ import type { InviteView } from '@/lib/invitations/types'
 import { Group, Row, PrimaryButton, QuietButton, inputClass, labelClass } from './ui'
 import { PlusOneChecklist } from './PlusOneChecklist'
 import { MISSING_MESSAGES, firstMissingAnswer, type MissingAnswer } from '@/lib/invitations/rsvp-focus'
+import { centeredScrollTop, smoothScrollTo } from '@/lib/smooth-scroll'
 
 interface RsvpFormProps {
   token: string
@@ -22,10 +23,17 @@ type Problem = { field: MissingAnswer | 'form'; message: string }
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Scroll a part of the form to the middle of the screen, clear of the send bar, and move focus to it. */
+/** How much of the bottom of the screen the fixed send bar covers. */
+const SEND_BAR_HEIGHT = 110
+
+/** Glide to a part of the form, centred in the space above the send bar, then move focus to it. */
 function bringIntoView(node: HTMLElement | null, focusTarget?: HTMLElement | null) {
   if (!node) return
-  node.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' })
+  const rect = node.getBoundingClientRect()
+  smoothScrollTo(centeredScrollTop({
+    nodeTop: rect.top, nodeHeight: rect.height, scrollY: window.scrollY, viewHeight: window.innerHeight,
+    reserveBottom: SEND_BAR_HEIGHT, maxScroll: document.documentElement.scrollHeight - window.innerHeight,
+  }), prefersReducedMotion())
   focusTarget?.focus({ preventScroll: true })
 }
 
