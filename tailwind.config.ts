@@ -31,11 +31,16 @@ const config: Config = {
       animation: {
         'petal-float': 'petalFloat 9s ease-in-out infinite',
         'fade-up':     'fadeUp 0.9s ease both',
+        'nudge':       'nudge 1.4s ease-in-out infinite',
       },
       keyframes: {
         petalFloat: {
           '0%, 100%': { transform: 'translate(0, 0) rotate(0deg)' },
           '50%':      { transform: 'translate(12px, -16px) rotate(12deg)' },
+        },
+        nudge: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%':      { transform: 'translateY(4px)' },
         },
         fadeUp: {
           from: { opacity: '0', transform: 'translateY(18px)' },
