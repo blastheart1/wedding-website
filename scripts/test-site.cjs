@@ -692,3 +692,50 @@ test('invite link: it sits in the header, before the RSVP form and the fixed sen
   assert.ok(!page.includes('Visit the wedding site<'), 'the old bottom text link is gone')
   assert.ok(read(inviteDir + 'RsvpForm.tsx').includes('fixed inset-x-0 bottom-0'), 'the send bar is still fixed to the bottom')
 })
+
+// ─── RSVP form: never a button that looks broken ──────────────────────────────
+const focus = load('src/lib/invitations/rsvp-focus.ts')
+
+test('rsvp focus: the first missing answer is reported, decision before the reminders tick', () => {
+  assert.equal(focus.firstMissingAnswer({ attending: '', acknowledged: false }), 'attending')
+  assert.equal(focus.firstMissingAnswer({ attending: '', acknowledged: true }), 'attending')
+  assert.equal(focus.firstMissingAnswer({ attending: 'yes', acknowledged: false }), 'acknowledged')
+  assert.equal(focus.firstMissingAnswer({ attending: 'no', acknowledged: false }), 'acknowledged')
+  assert.equal(focus.firstMissingAnswer({ attending: 'yes', acknowledged: true }), null)
+  assert.equal(focus.firstMissingAnswer({ attending: 'no', acknowledged: true }), null)
+})
+
+test('rsvp focus: every missing answer has a plain message', () => {
+  assert.match(focus.MISSING_MESSAGES.attending, /tell us if you can make it/i)
+  assert.match(focus.MISSING_MESSAGES.acknowledged, /read the reminders/i)
+})
+
+test('rsvp form: before the decision card is seen the bar is a scroll cue, not a send button', () => {
+  const form = read(inviteDir + 'RsvpForm.tsx')
+  assert.match(form, /Respond below/)
+  assert.match(form, /Scroll down to respond/)
+  assert.match(form, /<button type="button" aria-label="Scroll down to respond"/, 'the cue must not submit')
+  assert.match(form, /IntersectionObserver/)
+  assert.match(form, /typeof IntersectionObserver === 'undefined'/, 'falls back to the send button when unsupported')
+  assert.match(form, /useSeen\(decisionRef, Boolean\(previous\)\)/, 'a returning guest sees Save changes at once')
+})
+
+test('rsvp form: a missing answer is brought into view, focused and explained next to the field', () => {
+  const form = read(inviteDir + 'RsvpForm.tsx')
+  assert.match(form, /firstMissingAnswer\(/)
+  assert.match(form, /if \(missing\) \{[\s\S]*?bringIntoView\(decisionRef[\s\S]*?bringIntoView\(acknowledgeRef/, 'both missing answers are scrolled to')
+  assert.ok(!/setSeen\(false\)/.test(form) && !/setSeen\(entries/.test(form), 'once seen, it stays seen')
+  assert.match(form, /setSeen\(true\)/)
+  assert.match(form, /scrollIntoView\(/)
+  assert.match(form, /prefers-reduced-motion/)
+  assert.match(form, /id="attending-problem"/)
+  assert.match(form, /id="acknowledged-problem"/)
+  assert.match(form, /motion-safe:animate-nudge/)
+})
+
+test('rsvp form: what is sent to the server is unchanged', () => {
+  const form = read(inviteDir + 'RsvpForm.tsx')
+  assert.match(form, /fetch\(`\/api\/invite\/\$\{token\}\/rsvp`/)
+  assert.match(form, /acknowledged: true/)
+  assert.ok(read('tailwind.config.ts').includes("nudge"))
+})
