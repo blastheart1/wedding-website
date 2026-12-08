@@ -1,5 +1,7 @@
 /** Shared calls for the admin areas. Every request carries the httpOnly session cookie. */
 
+import { loginUrlFor } from '@/lib/auth-session'
+
 export class AdminRequestError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message)
@@ -21,7 +23,7 @@ export async function adminFetch<T>(path: string, init: { method?: string; body?
     throw new AdminRequestError('Could not reach the server. Check your connection and try again.', 0)
   }
   if (response.status === 401) {
-    window.location.assign('/admin/login')
+    window.location.assign(loginUrlFor(window.location.pathname))
     throw new AdminRequestError('Please sign in again.', 401)
   }
   const json: unknown = await response.json().catch(() => ({}))
