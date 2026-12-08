@@ -13,6 +13,8 @@ interface HeroProps {
   config: Pick<PublicConfig, 'partner1' | 'partner2' | 'weddingDate' | 'location' | 'heroVideoUrl' | 'heroBgUrl'>
   /** Shows the "Watch our story" button. Off by default; switched on from admin settings. */
   showStoryVideo?: boolean
+  /** Shows the RSVP button. Off by default; switched on from admin settings. */
+  showRsvpButton?: boolean
 }
 
 function formatWeddingDate(dateStr: string): string {
@@ -28,7 +30,7 @@ function formatWeddingDate(dateStr: string): string {
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function Hero({ config, showStoryVideo = false }: HeroProps) {
+export function Hero({ config, showStoryVideo = false, showRsvpButton = false }: HeroProps) {
   const { partner1, partner2, weddingDate, location, heroVideoUrl, heroBgUrl } = config
   const displayDate  = formatWeddingDate(weddingDate)
   const hasVideo     = !!heroVideoUrl
@@ -175,12 +177,14 @@ export function Hero({ config, showStoryVideo = false }: HeroProps) {
             className="flex justify-center"
           >
             {/* Equal columns: the RSVP button always matches the width of the story button. */}
-            <div className={`inline-grid grid-cols-1 gap-4 ${hasVideo && showStoryVideo ? 'sm:grid-cols-2' : ''}`}>
-            <button type="button" onClick={openWeddingRsvp}
-              className="flex w-full items-center justify-center border border-white/50 text-white text-[16px] tracking-[3px] uppercase px-8 py-[14px] rounded-sm hover:bg-white/10 transition-colors"
-            >
-              RSVP
-            </button>
+            <div className={`inline-grid grid-cols-1 gap-4 ${showRsvpButton && hasVideo && showStoryVideo ? 'sm:grid-cols-2' : ''}`}>
+            {showRsvpButton && (
+              <button type="button" onClick={openWeddingRsvp}
+                className="flex w-full items-center justify-center border border-white/50 text-white text-[16px] tracking-[3px] uppercase px-8 py-[14px] rounded-sm hover:bg-white/10 transition-colors"
+              >
+                RSVP
+              </button>
+            )}
 
             {hasVideo && showStoryVideo && (
               <button

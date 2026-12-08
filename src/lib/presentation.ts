@@ -34,6 +34,8 @@ export const sitePresentationSchema = z.object({
   showGames: z.boolean(),
   // The hero "Watch our story" button (plays the video with sound) stays hidden until the couple turns it on.
   showStoryVideo: z.boolean(),
+  // The RSVP buttons (opening screen and closing scene) stay hidden until the couple turns them on.
+  showRsvpButton: z.boolean(),
   // Link preview shown when the site address is shared. Empty values use the automatic card.
   shareTitle: z.string().max(120),
   shareDescription: z.string().max(240),
@@ -59,6 +61,7 @@ export const DEFAULT_PRESENTATION: SitePresentation = {
   footerContactUrl: 'https://codebyluis.dev',
   showGames: false,
   showStoryVideo: false,
+  showRsvpButton: false,
   shareTitle: '',
   shareDescription: '',
   shareImageUrl: '',
