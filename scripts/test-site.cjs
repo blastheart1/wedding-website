@@ -261,8 +261,8 @@ test('home: removed controls stay removed', () => {
 
 test('home: the hero buttons share one width', () => {
   const hero = read('src/components/sections/Hero.tsx')
-  assert.match(hero, /inline-grid grid-cols-1 sm:grid-cols-2 gap-4/)
-  assert.equal((hero.match(/className=[`"{]+flex w-full items-center justify-center/g) || []).length, 3)
+  assert.match(hero, /inline-grid grid-cols-1 gap-4 \$\{hasVideo && showStoryVideo \? 'sm:grid-cols-2' : ''\}/, 'two equal columns only while the story button shows')
+  assert.equal((hero.match(/className=[`"{]+flex w-full items-center justify-center/g) || []).length, 2)
 })
 
 test('home: the maker\'s contact is tucked under the footer\'s folded corner', () => {
@@ -780,4 +780,22 @@ test('smooth scroll: the guest can take over, and reduced motion jumps straight 
   assert.ok(!src.includes("behavior: 'instant'"), 'the instant option is not understood by every Safari')
   assert.match(src, /window\.scrollTo\(0, y\)/, 'plain two-argument scrollTo works everywhere')
   assert.match(src, /reduced/)
+})
+
+test('story video button: hidden unless switched on; RSVP help says exact match', () => {
+  const { DEFAULT_PRESENTATION, sitePresentationSchema, parseSitePresentation } = load('src/lib/presentation.ts')
+  assert.equal(DEFAULT_PRESENTATION.showStoryVideo, false)
+  assert.equal(parseSitePresentation(null).showStoryVideo, false)
+  assert.equal(parseSitePresentation(JSON.stringify({ receptionNote: 'An older saved value' })).showStoryVideo, false)
+  assert.equal(parseSitePresentation(JSON.stringify({ showStoryVideo: true })).showStoryVideo, true)
+  assert.equal(sitePresentationSchema.safeParse({ ...plain(DEFAULT_PRESENTATION), showStoryVideo: 'yes' }).success, false)
+  assert.match(read('src/components/WeddingSite.tsx'), /<Hero config=\{config\} showStoryVideo=\{config\.presentation\.showStoryVideo\} \/>/)
+  const hero = read('src/components/sections/Hero.tsx')
+  assert.match(hero, /\{hasVideo && showStoryVideo && \(/, 'the story button renders only when switched on')
+  assert.ok(!/Our Story\s*<\/a>/.test(hero), 'no replacement link in the slot')
+  assert.match(read('src/app/admin/(panel)/settings/_components/PresentationGroups.tsx'), /checked=\{presentation\.showStoryVideo\}/)
+  const dialog = read('src/components/sections/RSVPDialog.tsx')
+  assert.match(dialog, /check your invitation status here/)
+  assert.match(dialog, /exact email or mobile number/)
+  assert.ok(!/Otherwise check your invitation here/.test(dialog))
 })

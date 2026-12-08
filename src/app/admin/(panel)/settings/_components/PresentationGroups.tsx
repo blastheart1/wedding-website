@@ -5,7 +5,7 @@ import type { AdminConfig } from '@/app/admin/_lib/useAdminConfig'
 import { Button, Group, Row } from '@/app/admin/_ui/primitives'
 import { ImageRow, TextRow, ToggleRow } from '@/app/admin/_ui/forms'
 
-type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'shareImageUrl'>
+type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'showStoryVideo' | 'shareImageUrl'>
 
 const MAX_PHOTOS = 12
 
@@ -54,6 +54,10 @@ export function PresentationGroups({ config, setConfig }: PresentationGroupsProp
         <ImageRow label="Picture" hint="A wide photo works best; it is cropped to 1200 by 630." url={presentation.shareImageUrl} folder="wedding/preview" onChange={shareImageUrl => update({ shareImageUrl })} />
         {text('shareTitle', 'Title (optional)')}
         {text('shareDescription', 'Description (optional)', 2)}
+      </Group>
+
+      <Group label="Opening video">
+        <ToggleRow label="Show the &quot;Watch our story&quot; button" hint="Plays the opening video with sound. Turn on once the real video is uploaded." checked={presentation.showStoryVideo} onChange={showStoryVideo => update({ showStoryVideo })} />
       </Group>
 
       <Group label="Games">
