@@ -172,3 +172,11 @@ test('backfill: offline by default, needs the exact host, refuses a table that a
   assert.ok(!/\.json['"]/.test(script.replace(/JSON\.parse/g, '')), 'the names file is not part of the repository')
   assert.match(read('package.json'), /"db:seed-entourage": "tsx scripts\/seed-entourage\.ts"/)
 })
+
+test('phone layout: stacked groups take their own height, with one even gap', () => {
+  const css = read('src/app/globals.css')
+  const phone = css.slice(css.indexOf('.entourage-card{padding:48px 20px}'))
+  assert.match(phone, /\.entourage-wide-grid>\.entourage-group\{flex:none\}/, 'the desktop 210px basis must not become a height when stacked')
+  assert.match(phone, /\.entourage-wide-grid\{flex-direction:column;align-items:center;gap:32px\}/)
+  assert.match(phone, /\.entourage-pair\{grid-template-columns:1fr;gap:32px 0\}/, 'same 32px between pair rows and shared groups')
+})
