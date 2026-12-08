@@ -5,7 +5,7 @@ import type { AdminConfig } from '@/app/admin/_lib/useAdminConfig'
 import { Button, Group, Row } from '@/app/admin/_ui/primitives'
 import { ImageRow, TextRow, ToggleRow } from '@/app/admin/_ui/forms'
 
-type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'showStoryVideo' | 'shareImageUrl'>
+type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'showStoryVideo' | 'showRsvpButton' | 'shareImageUrl'>
 
 const MAX_PHOTOS = 12
 
@@ -58,6 +58,10 @@ export function PresentationGroups({ config, setConfig }: PresentationGroupsProp
 
       <Group label="Opening video">
         <ToggleRow label="Show the &quot;Watch our story&quot; button" hint="Plays the opening video with sound. Turn on once the real video is uploaded." checked={presentation.showStoryVideo} onChange={showStoryVideo => update({ showStoryVideo })} />
+      </Group>
+
+      <Group label="RSVP button">
+        <ToggleRow label="Show the RSVP buttons" hint="The button under the date on the opening screen and the one at the end of the scroll story. Guests can always RSVP from their personal link." checked={presentation.showRsvpButton} onChange={showRsvpButton => update({ showRsvpButton })} />
       </Group>
 
       <Group label="Games">

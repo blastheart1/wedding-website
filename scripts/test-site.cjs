@@ -261,7 +261,7 @@ test('home: removed controls stay removed', () => {
 
 test('home: the hero buttons share one width', () => {
   const hero = read('src/components/sections/Hero.tsx')
-  assert.match(hero, /inline-grid grid-cols-1 gap-4 \$\{hasVideo && showStoryVideo \? 'sm:grid-cols-2' : ''\}/, 'two equal columns only while the story button shows')
+  assert.match(hero, /inline-grid grid-cols-1 gap-4 \$\{showRsvpButton && hasVideo && showStoryVideo \? 'sm:grid-cols-2' : ''\}/, 'two equal columns only while the story button shows')
   assert.equal((hero.match(/className=[`"{]+flex w-full items-center justify-center/g) || []).length, 2)
 })
 
@@ -789,7 +789,7 @@ test('story video button: hidden unless switched on; RSVP help says exact match'
   assert.equal(parseSitePresentation(JSON.stringify({ receptionNote: 'An older saved value' })).showStoryVideo, false)
   assert.equal(parseSitePresentation(JSON.stringify({ showStoryVideo: true })).showStoryVideo, true)
   assert.equal(sitePresentationSchema.safeParse({ ...plain(DEFAULT_PRESENTATION), showStoryVideo: 'yes' }).success, false)
-  assert.match(read('src/components/WeddingSite.tsx'), /<Hero config=\{config\} showStoryVideo=\{config\.presentation\.showStoryVideo\} \/>/)
+  assert.match(read('src/components/WeddingSite.tsx'), /<Hero config=\{config\} showStoryVideo=\{config\.presentation\.showStoryVideo\} showRsvpButton=\{config\.presentation\.showRsvpButton\} \/>/)
   const hero = read('src/components/sections/Hero.tsx')
   assert.match(hero, /\{hasVideo && showStoryVideo && \(/, 'the story button renders only when switched on')
   assert.ok(!/Our Story\s*<\/a>/.test(hero), 'no replacement link in the slot')
@@ -798,4 +798,18 @@ test('story video button: hidden unless switched on; RSVP help says exact match'
   assert.match(dialog, /check your invitation status here/)
   assert.match(dialog, /exact email or mobile number/)
   assert.ok(!/Otherwise check your invitation here/.test(dialog))
+})
+
+test('rsvp buttons: hidden unless switched on, in the hero and in the closing scene', () => {
+  const { DEFAULT_PRESENTATION, sitePresentationSchema, parseSitePresentation } = load('src/lib/presentation.ts')
+  assert.equal(DEFAULT_PRESENTATION.showRsvpButton, false)
+  assert.equal(parseSitePresentation(null).showRsvpButton, false)
+  assert.equal(parseSitePresentation(JSON.stringify({ showStoryVideo: true })).showRsvpButton, false, 'older saved settings stay hidden')
+  assert.equal(parseSitePresentation(JSON.stringify({ showRsvpButton: true })).showRsvpButton, true)
+  assert.equal(sitePresentationSchema.safeParse({ ...plain(DEFAULT_PRESENTATION), showRsvpButton: 'yes' }).success, false)
+  assert.match(read('src/components/WeddingSite.tsx'), /showRsvpButton=\{config\.presentation\.showRsvpButton\}/)
+  const hero = read('src/components/sections/Hero.tsx')
+  assert.match(hero, /\{showRsvpButton && \(\s*<button type="button" onClick=\{openWeddingRsvp\}/, 'hero button gated')
+  assert.match(read('src/world/Journey.tsx'), /\{config\.presentation\.showRsvpButton && <button type="button" className="rsvp-link" onClick=\{openWeddingRsvp\}>RSVP<\/button>\}/, 'closing scene button gated')
+  assert.match(read('src/app/admin/(panel)/settings/_components/PresentationGroups.tsx'), /checked=\{presentation\.showRsvpButton\}/)
 })
