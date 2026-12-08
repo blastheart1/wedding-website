@@ -15,6 +15,7 @@ export const ADMIN_AREAS: readonly { href: string; label: string }[] = [
   { href: '/admin/gallery', label: 'Gallery' },
   { href: '/admin/story', label: 'Story' },
   { href: '/admin/faq', label: 'FAQ' },
+  { href: '/admin/entourage', label: 'Wedding party' },
   { href: '/admin/quiz', label: 'Quiz' },
 ]
 

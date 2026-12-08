@@ -162,6 +162,28 @@ export const faqItems = pgTable('faq_items', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+// ─── Wedding party (entourage): groups of names, shown under the reception card ─
+export const entourageGroups = pgTable('entourage_groups', {
+  id:        serial('id').primaryKey(),
+  title:     varchar('title', { length: 80 }).notNull(),
+  // 'bride' | 'groom' | 'both'
+  side:      varchar('side', { length: 10 }).notNull().default('both'),
+  attire:    varchar('attire', { length: 120 }),
+  sortOrder: integer('sort_order').notNull().default(0),
+  visible:   boolean('visible').notNull().default(true),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+})
+
+export const entourageMembers = pgTable('entourage_members', {
+  id:        serial('id').primaryKey(),
+  groupId:   integer('group_id').notNull().references(() => entourageGroups.id, { onDelete: 'cascade' }),
+  name:      varchar('name', { length: 120 }).notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, table => ({
+  groupIdx: index('entourage_members_group_idx').on(table.groupId),
+}))
+
 // ─── Guest List (whitelist/blacklist + seat assignment) ───────────────────────
 export const guestList = pgTable(
   'guest_list',

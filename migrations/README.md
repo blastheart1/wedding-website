@@ -112,3 +112,19 @@ Rollback:
 ```sql
 ALTER TABLE invitations DROP COLUMN IF EXISTS plus_ones;
 ```
+
+## Wedding party (entourage): existing database
+
+`20261208_entourage.sql` creates two empty tables, `entourage_groups` and
+`entourage_members`, and one index. It reads and changes no existing row.
+
+Order is safe either way. Old code ignores the new tables. New code without them
+shows the page exactly as before (the wedding party card simply does not appear).
+Apply it before loading the names with `npm run db:seed-entourage`.
+
+Rollback (nothing existing is altered; export `SELECT * FROM entourage_groups` and
+`entourage_members` first if they hold names you want to keep):
+
+```sql
+DROP TABLE IF EXISTS entourage_members, entourage_groups;
+```

@@ -50,6 +50,13 @@ const MIGRATIONS = [
     creates: { tables: [], columns: ['invitations.plus_ones'] },
     extraPending: () => false,
   },
+  {
+    file: 'migrations/20261208_entourage.sql',
+    sha256: 'fdce3a1bfd98610808170112cbe467c623c97e3687de107543d77250c445b923',
+    summary: ['new empty tables: entourage_groups, entourage_members (+ index on entourage_members.group_id)'],
+    creates: { tables: ['entourage_groups', 'entourage_members'], columns: [] },
+    extraPending: () => false,
+  },
 ]
 
 function readStatements(migration) {

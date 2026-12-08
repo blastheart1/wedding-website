@@ -4,6 +4,7 @@ import { WeddingSite } from '@/components/WeddingSite'
 import { SitePreloader } from '@/components/loading/SitePreloader'
 import { StatusBarColor } from '@/components/loading/StatusBarColor'
 import { getWeddingConfig } from '@/lib/config'
+import { getPublicEntourage } from '@/lib/entourage'
 import { formatWeddingDate, siteBaseUrl } from '@/lib/invitations/format'
 import { sharePreview } from '@/lib/share-preview'
 import { VISITED_COOKIE } from '@/lib/loading/assets'
@@ -30,14 +31,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const config = await getWeddingConfig()
+  const [config, entourage] = await Promise.all([getWeddingConfig(), getPublicEntourage()])
   const returning = cookies().get(VISITED_COOKIE)?.value === '1'
   return (
     <>
       {/* Without scripts there is nothing to wait for, so the welcome is not shown at all. */}
       <noscript><style>{'.site-preloader{display:none}'}</style></noscript>
       <SitePreloader partner1={config.partner1} partner2={config.partner2} date={formatWeddingDate(config.weddingDate)} returning={returning} />
-      <WeddingSite config={config} />
+      <WeddingSite config={config} entourage={entourage} />
       <StatusBarColor />
     </>
   )
