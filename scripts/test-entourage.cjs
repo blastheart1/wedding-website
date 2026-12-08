@@ -180,3 +180,8 @@ test('phone layout: stacked groups take their own height, with one even gap', ()
   assert.match(phone, /\.entourage-wide-grid\{flex-direction:column;align-items:center;gap:32px\}/)
   assert.match(phone, /\.entourage-pair\{grid-template-columns:1fr;gap:32px 0\}/, 'same 32px between pair rows and shared groups')
 })
+
+test('ceremony heading: "I do" never breaks across lines', () => {
+  const details = read('src/components/sections/Details.tsx')
+  assert.match(details, /<em className="whitespace-nowrap">“I\u00a0do”<\/em>/, 'kept whole by a non-breaking space and no-wrap')
+})
