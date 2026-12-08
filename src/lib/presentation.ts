@@ -32,6 +32,8 @@ export const sitePresentationSchema = z.object({
   footerContactUrl: httpsUrl,
   // The quiz and bouquet games are hidden unless the couple turns them on.
   showGames: z.boolean(),
+  // The hero "Watch our story" button (plays the video with sound) stays hidden until the couple turns it on.
+  showStoryVideo: z.boolean(),
   // Link preview shown when the site address is shared. Empty values use the automatic card.
   shareTitle: z.string().max(120),
   shareDescription: z.string().max(240),
@@ -56,6 +58,7 @@ export const DEFAULT_PRESENTATION: SitePresentation = {
   footerContactEmail: 'antonioluis.santos1@gmail.com',
   footerContactUrl: 'https://codebyluis.dev',
   showGames: false,
+  showStoryVideo: false,
   shareTitle: '',
   shareDescription: '',
   shareImageUrl: '',

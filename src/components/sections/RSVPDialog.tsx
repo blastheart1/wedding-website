@@ -58,7 +58,7 @@ export function RSVPDialog({ config }: { config: PublicConfig }) {
       <button type="button" className="dialog-close" onClick={close}>Close</button>
       <p className="detail-kicker">{config.partner1} &amp; {config.partner2}</p>
       <h2 id="rsvp-dialog-title" className="font-display">{config.sectionHeadings.rsvp.heading} <em>{config.sectionHeadings.rsvp.italic}</em></h2>
-      <p className="field-help">RSVPs are by personal invitation. If you have your link, open it to reply. Otherwise check your invitation here.{config.rsvpDeadline ? ` Please RSVP by ${config.rsvpDeadline}.` : ''}</p>
+      <p className="field-help">RSVPs are by personal invitation. If you have your link, open it to reply. Otherwise, check your invitation status here. Please type your exact email or mobile number: partial or guessed entries won&apos;t match.{config.rsvpDeadline ? ` Please RSVP by ${config.rsvpDeadline}.` : ''}</p>
       {status.error && <p className="field-error" role="alert">{status.error}</p>}
 
       <form onSubmit={check} noValidate aria-busy={status.busy}>

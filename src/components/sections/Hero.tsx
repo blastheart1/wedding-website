@@ -11,6 +11,8 @@ import type { PublicConfig } from '@/lib/config'
 
 interface HeroProps {
   config: Pick<PublicConfig, 'partner1' | 'partner2' | 'weddingDate' | 'location' | 'heroVideoUrl' | 'heroBgUrl'>
+  /** Shows the "Watch our story" button. Off by default; switched on from admin settings. */
+  showStoryVideo?: boolean
 }
 
 function formatWeddingDate(dateStr: string): string {
@@ -26,7 +28,7 @@ function formatWeddingDate(dateStr: string): string {
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-export function Hero({ config }: HeroProps) {
+export function Hero({ config, showStoryVideo = false }: HeroProps) {
   const { partner1, partner2, weddingDate, location, heroVideoUrl, heroBgUrl } = config
   const displayDate  = formatWeddingDate(weddingDate)
   const hasVideo     = !!heroVideoUrl
@@ -173,14 +175,14 @@ export function Hero({ config }: HeroProps) {
             className="flex justify-center"
           >
             {/* Equal columns: the RSVP button always matches the width of the story button. */}
-            <div className="inline-grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={`inline-grid grid-cols-1 gap-4 ${hasVideo && showStoryVideo ? 'sm:grid-cols-2' : ''}`}>
             <button type="button" onClick={openWeddingRsvp}
               className="flex w-full items-center justify-center border border-white/50 text-white text-[16px] tracking-[3px] uppercase px-8 py-[14px] rounded-sm hover:bg-white/10 transition-colors"
             >
               RSVP
             </button>
 
-            {hasVideo ? (
+            {hasVideo && showStoryVideo && (
               <button
                 onClick={openModal}
                 className={`flex w-full items-center justify-center gap-3 whitespace-nowrap text-[16px] tracking-[3px] uppercase px-8 py-[14px] rounded-sm transition-colors ${ghostBtnClass}`}
@@ -193,13 +195,6 @@ export function Hero({ config }: HeroProps) {
                 </span>
                 Watch our story
               </button>
-            ) : (
-              <a
-                href="#story"
-                className={`flex w-full items-center justify-center whitespace-nowrap text-[16px] tracking-[3px] uppercase px-8 py-[14px] rounded-sm transition-colors ${ghostBtnClass}`}
-              >
-                Our Story
-              </a>
             )}
             </div>
           </motion.div>
