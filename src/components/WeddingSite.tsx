@@ -17,10 +17,11 @@ import { GamesSection } from '@/components/sections/GamesSection'
 import { RSVPDialog } from '@/components/sections/RSVPDialog'
 import { WeddingJourney } from '@/world/Journey'
 import { arrowUp } from '@/extra-assets'
+import type { EntourageGroup } from '@/lib/entourage/layout'
 
 const WorldEngine = dynamic(() => import('@/world/WeddingWorld'), { ssr: false })
 
-function Content({ config }: { config: PublicConfig }) {
+function Content({ config, entourage }: { config: PublicConfig; entourage: EntourageGroup[] }) {
   const { reduced } = useWorldMotion()
   const [backTop, setBackTop] = useState(false)
   const [worldReady, setWorldReady] = useState(false)
@@ -54,7 +55,7 @@ function Content({ config }: { config: PublicConfig }) {
       <div className="section-shell"><Hero config={config} showStoryVideo={config.presentation.showStoryVideo} /></div>
       <div className="section-shell"><Story bgUrl={config.storyBgUrl} chapters={config.storyChapters} heading={config.sectionHeadings.story} /></div>
       <div className="section-shell"><Countdown config={config} heading={config.sectionHeadings.countdown} /></div>
-      <Details config={config} bgUrl={config.detailsBgUrl} />
+      <Details config={config} bgUrl={config.detailsBgUrl} entourage={entourage} />
       <Gallery bgUrl={config.galleryBgUrl} heading={config.sectionHeadings.gallery} />
       <WeddingJourney config={config} />
       <FAQSection bgUrl={config.faqBgUrl} heading={config.sectionHeadings.faq} />
@@ -67,6 +68,6 @@ function Content({ config }: { config: PublicConfig }) {
   </MotionConfig>
 }
 
-export function WeddingSite({ config }: { config: PublicConfig }) {
-  return <SiteMotionProvider><Content config={config} /></SiteMotionProvider>
+export function WeddingSite({ config, entourage = [] }: { config: PublicConfig; entourage?: EntourageGroup[] }) {
+  return <SiteMotionProvider><Content config={config} entourage={entourage} /></SiteMotionProvider>
 }
