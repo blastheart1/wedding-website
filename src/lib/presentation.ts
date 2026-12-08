@@ -15,6 +15,30 @@ const mapEmbedUrl = httpsUrl.refine(value => {
   } catch { return false }
 }, 'Use a Google Maps embed URL')
 
+/**
+ * The single instax film in the story section: a video, how it is framed, and the part of it that plays.
+ * An end of 0 means "to the end of the video"; zoom and focus only change how it is shown, never the file.
+ */
+/** A video address: an https address, or a path on this site such as /wedding/clip.mp4. Empty means none. */
+const videoUrl = z.string().max(2048).refine(
+  value => value === '' || /^\/(?!\/)[^\\\s]*$/.test(value) || httpsUrl.safeParse(value).success,
+  'Use an HTTPS address or a path on this site',
+)
+
+export const storyFilmSchema = z.object({
+  enabled: z.boolean(),
+  url: videoUrl,
+  startSeconds: z.number().min(0).max(36000),
+  endSeconds: z.number().min(0).max(36000),
+  zoom: z.number().min(1).max(3),
+  focusX: z.number().min(0).max(100),
+  focusY: z.number().min(0).max(100),
+  caption: z.string().max(120),
+}).strict().refine(film => film.endSeconds === 0 || film.endSeconds >= film.startSeconds + 0.5, 'The end must be at least half a second after the start')
+export type StoryFilmSettings = z.infer<typeof storyFilmSchema>
+
+export const DEFAULT_STORY_FILM: StoryFilmSettings = { enabled: false, url: '', startSeconds: 0, endSeconds: 0, zoom: 1, focusX: 50, focusY: 50, caption: '' }
+
 export const sitePresentationSchema = z.object({
   ceremonyAddress: z.string().max(2000),
   ceremonyMapUrl: httpsUrl,
@@ -34,6 +58,8 @@ export const sitePresentationSchema = z.object({
   showGames: z.boolean(),
   // The hero "Watch our story" button (plays the video with sound) stays hidden until the couple turns it on.
   showStoryVideo: z.boolean(),
+  // One instax film with a video replaces the six photos in the story section when switched on.
+  storyFilm: storyFilmSchema,
   // Link preview shown when the site address is shared. Empty values use the automatic card.
   shareTitle: z.string().max(120),
   shareDescription: z.string().max(240),
@@ -59,6 +85,7 @@ export const DEFAULT_PRESENTATION: SitePresentation = {
   footerContactUrl: 'https://codebyluis.dev',
   showGames: false,
   showStoryVideo: false,
+  storyFilm: { ...DEFAULT_STORY_FILM },
   shareTitle: '',
   shareDescription: '',
   shareImageUrl: '',

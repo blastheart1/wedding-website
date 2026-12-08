@@ -14,8 +14,9 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:seed-faqs": "node scripts/seed-faqs.cjs",
     "db:seed-entourage": "tsx scripts/seed-entourage.ts",
+    "db:seed-story-film": "tsx scripts/seed-story-film.ts",
     "typecheck": "tsc --noEmit --incremental false",
-    "test": "npm run test:ui && npm run test:rsvp && npm run test:cms && npm run test:invitations && npm run test:seating && npm run test:plus-ones && npm run test:site && npm run test:entourage",
+    "test": "npm run test:ui && npm run test:rsvp && npm run test:cms && npm run test:invitations && npm run test:seating && npm run test:plus-ones && npm run test:site && npm run test:entourage && npm run test:story-film",
     "test:seating": "node --test scripts/test-seating.cjs",
     "test:plus-ones": "node --test scripts/test-plus-ones.cjs",
     "test:ui": "node scripts/test-ui.cjs",
@@ -24,6 +25,7 @@
     "test:invitations": "node --test scripts/test-invitations.cjs",
     "test:site": "node --test scripts/test-site.cjs",
     "test:entourage": "node --test scripts/test-entourage.cjs",
+    "test:story-film": "node --test scripts/test-story-film.cjs",
     "check:infrastructure": "node scripts/check-infrastructure.cjs",
     "validate": "npm run test && npm run lint && npm run typecheck && npm run build"
   },

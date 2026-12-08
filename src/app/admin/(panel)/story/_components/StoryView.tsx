@@ -11,6 +11,7 @@ import { useAdminConfig, useUnsavedWarning } from '@/app/admin/_lib/useAdminConf
 import { PageHeader } from '@/app/admin/_ui/PageHeader'
 import { Button, ConfirmButton, Group, Row } from '@/app/admin/_ui/primitives'
 import { LoadState, TextRow } from '@/app/admin/_ui/forms'
+import { StoryFilmEditor } from './StoryFilmEditor'
 
 const SLOT_LABELS = ['Chapter I', 'Chapter II', 'Chapter III', 'Chapter IV', 'The Proposal', 'Chapter ∞'] as const
 
@@ -26,7 +27,7 @@ function parseChapters(raw: string | null | undefined): StoryChapter[] {
 }
 
 export function StoryView() {
-  const { config, set, loading, error, dirty, saving, save } = useAdminConfig()
+  const { config, setConfig, set, loading, error, dirty, saving, save } = useAdminConfig()
   useUnsavedWarning(dirty)
   const [photos, setPhotos] = useState<GalleryPhoto[]>([])
   const [uploading, setUploading] = useState<number | null>(null)
@@ -74,6 +75,8 @@ export function StoryView() {
         <Button tone="primary" disabled={!dirty || saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Button>
       </PageHeader>
       <LoadState loading={loading} error={error} />
+
+      {!loading && !error && <StoryFilmEditor config={config} setConfig={setConfig} />}
 
       {!loading && !error && (
         <div className="md:grid md:grid-cols-2 md:gap-x-6">

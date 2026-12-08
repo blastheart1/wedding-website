@@ -5,7 +5,7 @@ import type { AdminConfig } from '@/app/admin/_lib/useAdminConfig'
 import { Button, Group, Row } from '@/app/admin/_ui/primitives'
 import { ImageRow, TextRow, ToggleRow } from '@/app/admin/_ui/forms'
 
-type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'showStoryVideo' | 'shareImageUrl'>
+type TextKey = Exclude<keyof SitePresentation, 'ceremonyImages' | 'showGames' | 'showStoryVideo' | 'storyFilm' | 'shareImageUrl'>
 
 const MAX_PHOTOS = 12
 
