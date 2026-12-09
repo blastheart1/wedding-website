@@ -79,7 +79,7 @@ export function StoryFilm({ film, onFocusChange, onDuration }: StoryFilmProps) {
   }
 
   return (
-    <figure className="story-film mx-auto w-full max-w-[340px] rounded-[3px] bg-white px-[14px] pt-[14px] shadow-[0_8px_30px_rgba(46,31,26,0.16)] sm:max-w-[400px]">
+    <figure className="story-film mx-auto w-full rounded-[3px] bg-white px-[14px] pt-[14px] shadow-[0_12px_40px_rgba(0,0,0,0.4)]">
       <div
         ref={frame}
         className={clsx('relative aspect-[46/62] w-full overflow-hidden bg-ink/10', onFocusChange && 'cursor-grab touch-none active:cursor-grabbing')}
@@ -102,7 +102,7 @@ export function StoryFilm({ film, onFocusChange, onDuration }: StoryFilmProps) {
           onEnded={event => { event.currentTarget.currentTime = range.start; event.currentTarget.play().catch(() => undefined) }}
         />
       </div>
-      <figcaption className="flex min-h-[76px] items-center justify-center px-2 pb-3 pt-4 text-center font-display text-[21px] italic leading-snug text-ink2">
+      <figcaption className="flex min-h-[64px] items-center justify-center px-2 pb-3 pt-4 text-center font-display text-[21px] italic leading-snug text-ink2">
         {film.caption}
       </figcaption>
     </figure>

@@ -43,20 +43,21 @@ export function Story({ bgUrl, chapters = STORY_CHAPTERS, heading = DEFAULT_SECT
   storyPhotos.forEach(p => photoBySlot.set(p.slot, p))
 
   return (
-    <section id="story" className={clsx('relative min-h-[100svh] py-28 px-6', filmOn && 'flex flex-col justify-center')}>
-      <SectionBackground imageUrl={bgUrl} fallbackColor="bg-petal" />
+    <section id="story" className={clsx('relative min-h-[100svh] px-6', filmOn ? 'flex flex-col justify-center py-12' : 'py-28')}>
+      <SectionBackground imageUrl={bgUrl} fallbackColor={filmOn ? 'bg-ink' : 'bg-petal'} />
 
       <div className="relative z-10">
         <SectionHeader eyebrow={heading.eyebrow} heading={heading.heading} headingItalic={heading.italic} />
 
         {filmOn ? (
           <motion.div
-            initial={reduced ? false : { opacity: 0, y: 40, rotate: -3 }}
-            whileInView={{ opacity: 1, y: 0, rotate: -2 }}
-            whileHover={reduced ? undefined : { rotate: 0, scale: 1.02 }}
+            initial={reduced ? false : { opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: reduced ? 0 : 0.8, ease: [0.34, 1.56, 0.64, 1] }}
-            className="mx-auto mt-2 w-full max-w-[400px]"
+            transition={{ duration: reduced ? 0 : 0.7, ease: 'easeOut' }}
+            className="mx-auto -mt-4 w-full"
+            // The whole film always fits on the screen below the heading: width follows the window height.
+            style={{ maxWidth: 'min(400px, max(220px, calc((100svh - 420px) * 0.74)))' }}
           >
             <StoryFilm film={film} />
           </motion.div>
