@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { NAV_LINKS } from '@/lib/constants'
+import { giftsView } from '@/lib/gifts'
 import { navbarScrollState, sameNavbarScrollState, navbarVisualStyle } from '@/lib/navbar-visibility'
 import { focusSectionAnchor, jumpPastPinnedSections } from '@/lib/section-anchors'
 import { useWorldMotion } from '@/lib/site-motion'
@@ -10,7 +11,7 @@ import type { PublicConfig } from '@/lib/config'
 import clsx from 'clsx'
 
 interface NavbarProps {
-  config: Pick<PublicConfig, 'partner1' | 'partner2'>
+  config: Pick<PublicConfig, 'partner1' | 'partner2' | 'presentation'>
 }
 
 function readNavbarScrollState() {
@@ -70,7 +71,8 @@ export function Navbar({ config }: NavbarProps) {
   const menuVisible = mobileOpen && !navHidden
 
   const initials = `${config.partner1[0]} & ${config.partner2[0]}`
-  const navLinks = NAV_LINKS.filter(l => l.href !== '#rsvp')
+  const hasGifts = giftsView(config.presentation.gifts) !== null
+  const navLinks = NAV_LINKS.filter(l => l.href !== '#rsvp' && (l.href !== '#gifts' || hasGifts))
 
   return (
     <>
@@ -179,7 +181,7 @@ export function Navbar({ config }: NavbarProps) {
               transition={{ duration: reduced ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
               className={clsx(
                 'fixed top-[76px] left-4 right-4 z-[899] md:hidden',
-                'bg-cream/98 backdrop-blur-xl',
+                'bg-cream',
                 'rounded-2xl',
                 'shadow-[0_8px_40px_rgba(46,31,26,0.13)]',
                 'overflow-hidden',

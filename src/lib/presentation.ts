@@ -39,6 +39,58 @@ export type StoryFilmSettings = z.infer<typeof storyFilmSchema>
 
 export const DEFAULT_STORY_FILM: StoryFilmSettings = { enabled: false, url: '', startSeconds: 0, endSeconds: 0, zoom: 1, focusX: 50, focusY: 50, caption: '' }
 
+export const MAX_WISHES = 4
+export const MAX_IDEAS = 10
+export const MAX_FUNDS = 6
+
+/** Pen-and-ink drawings in public/wedding/gifts that can sit beside a gift idea or a fund. */
+export const GIFT_ART = ['none', 'saucepan', 'rolling-pin', 'valise', 'cup', 'teapot', 'peony', 'tulip', 'armchair', 'ring', 'steamship', 'airplane', 'gondola', 'house', 'globe', 'compass', 'hammock', 'tandem-bike', 'family-home', 'bungalow'] as const
+const giftArt = z.enum(GIFT_ART)
+
+/** Gift ideas for guests. Anything left empty is not shown. */
+export const giftsSchema = z.object({
+  enabled: z.boolean(),
+  eyebrow: z.string().max(60),
+  heading: z.string().max(80),
+  italic: z.string().max(80),
+  intro: z.string().max(600),
+  wishes: z.array(z.object({
+    title: z.string().max(80),
+    ideas: z.array(z.object({ text: z.string().max(300), art: giftArt }).strict()).max(MAX_IDEAS),
+  }).strict()).max(MAX_WISHES),
+  fundsHeading: z.string().max(120),
+  funds: z.array(z.object({ title: z.string().max(80), text: z.string().max(400), art: giftArt }).strict()).max(MAX_FUNDS),
+  closing: z.string().max(600),
+}).strict()
+export type GiftsSettings = z.infer<typeof giftsSchema>
+export type GiftArt = z.infer<typeof giftArt>
+
+export const DEFAULT_GIFTS: GiftsSettings = {
+  enabled: true,
+  eyebrow: 'Gift ideas',
+  heading: 'A Little Something',
+  italic: 'for the Newlyweds',
+  intro: 'For those who wish to give a little something, we’ve put together a few ideas inspired by our interests and the things we love.',
+  wishes: [
+    { title: 'For the Bride', ideas: [
+      { text: 'Anything for cooking and baking (kitchen tools, bakeware, etc.)', art: 'none' },
+      { text: 'Luggage, Travel essentials and accessories', art: 'none' },
+      { text: 'Coffee/matcha and cozy reading accessories', art: 'none' },
+      { text: 'Self-care essentials', art: 'none' },
+    ] },
+    { title: 'For the Groom', ideas: [
+      { text: 'Anything that makes his wife happy. Happy wife, happy life!', art: 'none' },
+    ] },
+  ],
+  fundsHeading: 'If You’d Rather Give Towards Our Dreams...',
+  funds: [
+    { title: 'Honeymoon Fund', text: 'Help us make unforgettable memories on our first adventure as husband and wife.', art: 'none' },
+    { title: 'Future Home Fund', text: 'Help us build a place we can finally call our own.', art: 'none' },
+    { title: 'Adventure Fund', text: 'For all the trips, experiences, and destinations we hope to explore together.', art: 'none' },
+  ],
+  closing: 'Whatever you choose to give, please know that it will be received with grateful hearts.\nThank you for being part of our happily ever after!',
+}
+
 export const sitePresentationSchema = z.object({
   ceremonyAddress: z.string().max(2000),
   ceremonyMapUrl: httpsUrl,
@@ -60,6 +112,7 @@ export const sitePresentationSchema = z.object({
   showStoryVideo: z.boolean(),
   // One instax film with a video replaces the six photos in the story section when switched on.
   storyFilm: storyFilmSchema,
+  gifts: giftsSchema,
   // Link preview shown when the site address is shared. Empty values use the automatic card.
   shareTitle: z.string().max(120),
   shareDescription: z.string().max(240),
@@ -86,6 +139,7 @@ export const DEFAULT_PRESENTATION: SitePresentation = {
   showGames: false,
   showStoryVideo: false,
   storyFilm: { ...DEFAULT_STORY_FILM },
+  gifts: DEFAULT_GIFTS,
   shareTitle: '',
   shareDescription: '',
   shareImageUrl: '',

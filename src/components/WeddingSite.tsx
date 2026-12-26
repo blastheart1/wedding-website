@@ -13,6 +13,7 @@ import { Details } from '@/components/sections/Details'
 import { Gallery } from '@/components/sections/Gallery'
 import { Footer } from '@/components/sections/Footer'
 import { FAQSection } from '@/components/sections/FAQSection'
+import { GiftsSection } from '@/components/sections/GiftsSection'
 import { GamesSection } from '@/components/sections/GamesSection'
 import { RSVPDialog } from '@/components/sections/RSVPDialog'
 import { WeddingJourney } from '@/world/Journey'
@@ -58,6 +59,7 @@ function Content({ config, entourage }: { config: PublicConfig; entourage: Entou
       <Details config={config} bgUrl={config.detailsBgUrl} entourage={entourage} />
       <Gallery bgUrl={config.galleryBgUrl} heading={config.sectionHeadings.gallery} />
       <WeddingJourney config={config} />
+      <GiftsSection gifts={config.presentation.gifts} />
       <FAQSection bgUrl={config.faqBgUrl} heading={config.sectionHeadings.faq} />
       {config.presentation.showGames && <GamesSection />}
       <Footer config={config} />
