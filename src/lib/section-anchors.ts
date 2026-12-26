@@ -42,8 +42,17 @@ export function crossesPinnedSection(
   return pinned.some(range => range.bottom > low && range.top < high)
 }
 
-/** Navbar jump: if the way to the target passes a pinned section, scroll there
- * instantly (no smooth travel through it) and then restore smooth scrolling.
+/** How much of a screen the glide covers. Short on purpose: the scene's own text is already off the top. */
+const GLIDE_SCREENS = 0.3
+
+/** Where a jump past pinned sections starts gliding, just above a target further down, so no scene plays.
+ * Null when going up, where the glide would replay it. */
+export function glideStart(from: number, to: number, screen: number): number | null {
+  return to > from ? Math.max(from, to - screen * GLIDE_SCREENS) : null
+}
+
+/** Navbar jump: if the way to the target passes a pinned section, skip that part instantly, then let the
+ * page scroll the last stretch naturally. Going up, the whole jump is instant.
  * Native fragment navigation still does the actual scroll, URL and history. */
 export function jumpPastPinnedSections(event: Pick<AnchorActivation, 'currentTarget'>, doc: Document = document, win: Window = window): boolean {
   const href = event.currentTarget.getAttribute('href')
@@ -57,6 +66,11 @@ export function jumpPastPinnedSections(event: Pick<AnchorActivation, 'currentTar
   })
   const destination = target.getBoundingClientRect().top + here
   if (!crossesPinnedSection(here, destination, pinned)) return false
+  const start = glideStart(here, destination, win.innerHeight)
+  if (start !== null) {
+    if (start > here) win.scrollTo({ top: start, behavior: 'instant' })
+    return true
+  }
   const root = doc.documentElement
   const previous = root.style.scrollBehavior
   root.style.scrollBehavior = 'auto'

@@ -53,6 +53,7 @@ export const NAV_LINKS = [
   { label: 'Story',   href: '#story'   },
   { label: 'Details', href: '#details' },
   { label: 'Gallery', href: '#gallery' },
+  { label: 'Gifts',   href: '#gifts'   },
   { label: 'FAQ',     href: '#faq'     },
   { label: 'RSVP',   href: '#rsvp'    },
 ]

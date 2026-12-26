@@ -599,6 +599,12 @@ test('anchors: a jump that passes a pinned section is detected, one that does no
   assert.equal(anchors.crossesPinnedSection(0, 9500, []), false)
 })
 
+test('anchors: going down, only the last stretch is scrolled; going up stays instant', () => {
+  assert.equal(anchors.glideStart(0, 9500, 800), 9260)
+  assert.equal(anchors.glideStart(9400, 9500, 800), 9400, 'never moves back up first')
+  assert.equal(anchors.glideStart(9500, 3000, 800), null)
+})
+
 test('anchors: the navbar uses the instant jump on desktop and mobile links', () => {
   const navbar = read('src/components/sections/Navbar.tsx')
   assert.equal((navbar.match(/jumpPastPinnedSections\(event\)/g) || []).length, 2)
