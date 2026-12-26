@@ -21,3 +21,17 @@ export function backgroundVideoUrl(url: string, phone = false): string {
   const untransformed = /^v\d+$/.test(first) || !first.includes('_') || first.includes('.')
   return untransformed ? `${match[1]}${phone ? PHONE_VIDEO_TRANSFORM : BACKGROUND_VIDEO_TRANSFORM}/${match[2]}` : url
 }
+
+/**
+ * A still picture from the start of a Cloudinary video, shown while the video loads. Anything else
+ * (another host, or an address that already carries a transformation) gets none and simply waits for the video.
+ */
+export function filmPosterUrl(url: string, startSeconds: number): string | undefined {
+  const match = CLOUDINARY_VIDEO.exec(url.trim())
+  if (!match) return undefined
+  const first = match[2].split('/')[0]
+  const untransformed = /^v\d+$/.test(first) || !first.includes('_') || first.includes('.')
+  if (!untransformed) return undefined
+  const start = Number.isFinite(startSeconds) && startSeconds > 0 ? startSeconds.toFixed(1) : '0'
+  return `${match[1]}so_${start},w_720,c_limit,q_auto,f_jpg/${match[2].replace(/\.[a-z0-9]+$/i, '')}.jpg`
+}

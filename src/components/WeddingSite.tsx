@@ -13,6 +13,7 @@ import { Details } from '@/components/sections/Details'
 import { Gallery } from '@/components/sections/Gallery'
 import { Footer } from '@/components/sections/Footer'
 import { FAQSection } from '@/components/sections/FAQSection'
+import { GiftsSection } from '@/components/sections/GiftsSection'
 import { GamesSection } from '@/components/sections/GamesSection'
 import { RSVPDialog } from '@/components/sections/RSVPDialog'
 import { WeddingJourney } from '@/world/Journey'
@@ -53,11 +54,12 @@ function Content({ config, entourage }: { config: PublicConfig; entourage: Entou
     <main>
       <Navbar config={config} />
       <div className="section-shell"><Hero config={config} showStoryVideo={config.presentation.showStoryVideo} showRsvpButton={config.presentation.showRsvpButton} /></div>
-      <div className="section-shell"><Story bgUrl={config.storyBgUrl} chapters={config.storyChapters} heading={config.sectionHeadings.story} /></div>
+      <div className="section-shell"><Story bgUrl={config.storyBgUrl} chapters={config.storyChapters} heading={config.sectionHeadings.story} film={config.presentation.storyFilm} /></div>
       <div className="section-shell"><Countdown config={config} heading={config.sectionHeadings.countdown} /></div>
       <Details config={config} bgUrl={config.detailsBgUrl} entourage={entourage} />
       <Gallery bgUrl={config.galleryBgUrl} heading={config.sectionHeadings.gallery} />
       <WeddingJourney config={config} />
+      <GiftsSection gifts={config.presentation.gifts} />
       <FAQSection bgUrl={config.faqBgUrl} heading={config.sectionHeadings.faq} />
       {config.presentation.showGames && <GamesSection />}
       <Footer config={config} />

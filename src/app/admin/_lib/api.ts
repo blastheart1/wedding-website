@@ -59,3 +59,25 @@ export async function uploadImage(file: File, folder: string): Promise<UploadedI
   if (!response.ok || !data.secure_url) throw new AdminRequestError('The upload did not go through. Please try again.', response.status)
   return { url: data.secure_url, publicId: data.public_id ?? '' }
 }
+
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024
+
+/** Signed upload of a video straight to Cloudinary, the same flow as photos. The original file is sent as it is. */
+export async function uploadVideo(file: File, folder: string): Promise<UploadedImage> {
+  if (file.size > MAX_VIDEO_BYTES) throw new AdminRequestError('That video is over 100 MB. Please choose a shorter or smaller one.', 413)
+  const timestamp = Math.round(Date.now() / 1000)
+  const signed = await adminFetch<{ signature: string; apiKey: string; cloudName: string }>('/api/admin/gallery/sign', {
+    method: 'POST',
+    body: { paramsToSign: { timestamp: String(timestamp), folder } },
+  })
+  const form = new FormData()
+  form.append('file', file)
+  form.append('signature', signed.signature)
+  form.append('api_key', signed.apiKey)
+  form.append('timestamp', String(timestamp))
+  form.append('folder', folder)
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${signed.cloudName}/video/upload`, { method: 'POST', body: form })
+  const data = (await response.json().catch(() => ({}))) as { secure_url?: string; public_id?: string }
+  if (!response.ok || !data.secure_url) throw new AdminRequestError('The upload did not go through. Please try again.', response.status)
+  return { url: data.secure_url, publicId: data.public_id ?? '' }
+}
