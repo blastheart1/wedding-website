@@ -110,6 +110,8 @@ export const sitePresentationSchema = z.object({
   showGames: z.boolean(),
   // The hero "Watch our story" button (plays the video with sound) stays hidden until the couple turns it on.
   showStoryVideo: z.boolean(),
+  // The RSVP buttons (opening screen and closing scene) stay hidden until the couple turns them on.
+  showRsvpButton: z.boolean(),
   // One instax film with a video replaces the six photos in the story section when switched on.
   storyFilm: storyFilmSchema,
   gifts: giftsSchema,
@@ -138,6 +140,7 @@ export const DEFAULT_PRESENTATION: SitePresentation = {
   footerContactUrl: 'https://codebyluis.dev',
   showGames: false,
   showStoryVideo: false,
+  showRsvpButton: false,
   storyFilm: { ...DEFAULT_STORY_FILM },
   gifts: DEFAULT_GIFTS,
   shareTitle: '',
